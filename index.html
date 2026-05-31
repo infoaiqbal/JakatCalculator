@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
     <title>যাকাত ক্যালকুলেটর</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
@@ -48,6 +48,8 @@
             align-items: center;
             min-height: 100vh;
             transition: background-color 0.4s ease;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         .number-font {
@@ -331,6 +333,8 @@
             outline: none;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             box-sizing: border-box;
+            user-select: auto;
+            -webkit-user-select: auto;
         }
 
         .z-input:focus {
@@ -475,27 +479,39 @@
 
         /* Print Styles */
         @media print {
-            body { background: white !important; color: black !important; padding: 0 !important; margin: 0 !important; }
-            .app-container { box-shadow: none !important; border: none !important; margin: 0 !important; max-width: 100% !important; border-radius: 0 !important; }
+            body { background: white !important; color: black !important; padding: 0 !important; margin: 0 !important; font-size: 14px !important; }
+            .app-container { box-shadow: none !important; border: none !important; margin: 0 !important; max-width: 100% !important; border-radius: 0 !important; padding: 0 !important; }
+            .content-area { padding: 0.5rem !important; }
             .app-bar, .action-bar, .drawer, .drawer-overlay, #theme-btn, #menu-btn, .print-hidden { display: none !important; }
             #step-4 { display: block !important; opacity: 1 !important; transform: none !important; }
             .step { display: none; }
-            .print-header { display: block !important; text-align: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #ccc; }
-            .print-header h1 { color: black; font-size: 2rem; margin: 0; }
-            .summary-card { border: 1px solid #ccc !important; box-shadow: none !important; background: white !important; border-radius: 8px !important; margin-bottom: 2rem; }
-            .summary-row { border-bottom: 1px solid #ccc !important; padding: 0.5rem 0; }
-            .summary-row.total-row { background: #f8f9fa !important; border: 1px solid #ccc !important; color: black !important; padding: 1rem !important; border-radius: 0 !important;}
-            .summary-row.total-row .summary-label, .summary-row.total-row .summary-value { color: black !important; }
-            .status-banner { border: 2px solid black !important; background: white !important; color: black !important; box-shadow: none !important; margin-bottom: 2rem; }
+            
+            /* Compact Print Header */
+            .print-header { display: block !important; text-align: center; margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid #ddd; }
+            .print-header h1 { color: black; font-size: 1.25rem; margin: 0; font-weight: 700; line-height: 1.2; }
+            .print-header p { margin: 0 !important; font-size: 0.85rem !important; }
+            
+            /* Smaller Tables */
+            #print-breakdown { display: block !important; margin-bottom: 0.5rem; }
+            #print-breakdown h3 { font-size: 0.95rem; margin: 0.5rem 0 0.25rem 0; padding-bottom: 2px !important; border-bottom-width: 1px !important; }
+            .breakdown-table { width: 100%; border-collapse: collapse; margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 0.85rem;}
+            .breakdown-table th, .breakdown-table td { border: 1px solid #ddd; padding: 4px 6px; text-align: left; }
+            .breakdown-table th { background-color: #f1f5f9 !important; font-weight: 700; -webkit-print-color-adjust: exact; color-adjust: exact; color: #333 !important; }
+            
+            /* Compact Summary Card */
+            .summary-card { border: 1px solid #ddd !important; box-shadow: none !important; background: white !important; border-radius: 6px !important; margin-bottom: 0.5rem !important; padding: 0.75rem !important; gap: 0.25rem !important; }
+            .summary-row { border-bottom: 1px dashed #eee !important; padding: 0.25rem 0 !important; }
+            .summary-label { font-size: 0.85rem !important; color: #333 !important; }
+            .summary-value { font-size: 0.95rem !important; color: black !important; }
+            .summary-row.total-row { background: #f8fafc !important; border: 1px dashed #ccc !important; padding: 0.5rem !important; border-radius: 4px !important; margin-top: 0.25rem !important; -webkit-print-color-adjust: exact; color-adjust: exact; }
+            .summary-row.total-row .summary-label { font-size: 0.95rem !important; font-weight: 700 !important; color: black !important;}
+            .summary-row.total-row .summary-value { font-size: 1.1rem !important; font-weight: 700 !important; color: black !important;}
+            
+            /* Status Banner */
+            .status-banner { border: 1px solid black !important; background: white !important; color: black !important; box-shadow: none !important; padding: 0.5rem !important; font-size: 0.95rem !important; margin-bottom: 0.5rem !important; border-radius: 6px !important; }
             
             .Dark-Asifio { --text-main: black; --bg-app: white; --text-muted: #333; }
-            
-            #print-breakdown { display: block !important; margin-bottom: 2rem; }
-            .breakdown-table { width: 100%; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1.5rem; font-size: 1.1rem;}
-            .breakdown-table th, .breakdown-table td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-            .breakdown-table th { background-color: #f4f4f4; font-weight: 700; }
-            
-            @page { margin: 2cm; }
+            @page { margin: 1cm; size: auto; }
         }
         #print-breakdown { display: none; }
         .print-header { display: none; }
@@ -608,7 +624,7 @@
                 <div class="card-container">
                     <div class="input-group">
                         <label id="ui-silver" for="in-silver"></label>
-                        <input type="text" id="in-silver" class="z-input number-font" placeholder="০" />
+                        <input type="tel" inputmode="tel" id="in-silver" class="z-input number-font" placeholder="০" />
                         <span class="currency-icon ui-currency"></span>
                     </div>
                 </div>
@@ -633,37 +649,37 @@
                 <div class="card-container">
                     <div class="input-group">
                         <label id="ui-cash" for="in-cash"></label>
-                        <input type="text" id="in-cash" class="z-input number-font" placeholder="০" />
+                        <input type="tel" inputmode="tel" id="in-cash" class="z-input number-font" placeholder="০" />
                         <span class="currency-icon ui-currency"></span>
                     </div>
                     <div class="input-group">
                         <label id="ui-bank" for="in-bank"></label>
-                        <input type="text" id="in-bank" class="z-input number-font" placeholder="০" />
+                        <input type="tel" inputmode="tel" id="in-bank" class="z-input number-font" placeholder="০" />
                         <span class="currency-icon ui-currency"></span>
                     </div>
                     <div class="input-group">
                         <label id="ui-gold" for="in-gold"></label>
-                        <input type="text" id="in-gold" class="z-input number-font" placeholder="০" />
+                        <input type="tel" inputmode="tel" id="in-gold" class="z-input number-font" placeholder="০" />
                         <span class="currency-icon ui-currency"></span>
                     </div>
                     <div class="input-group">
                         <label id="ui-silver-asset" for="in-silver-asset"></label>
-                        <input type="text" id="in-silver-asset" class="z-input number-font" placeholder="০" />
+                        <input type="tel" inputmode="tel" id="in-silver-asset" class="z-input number-font" placeholder="০" />
                         <span class="currency-icon ui-currency"></span>
                     </div>
                     <div class="input-group">
                         <label id="ui-business" for="in-business"></label>
-                        <input type="text" id="in-business" class="z-input number-font" placeholder="০" />
+                        <input type="tel" inputmode="tel" id="in-business" class="z-input number-font" placeholder="০" />
                         <span class="currency-icon ui-currency"></span>
                     </div>
                     <div class="input-group">
                         <label id="ui-investments" for="in-investments"></label>
-                        <input type="text" id="in-investments" class="z-input number-font" placeholder="০" />
+                        <input type="tel" inputmode="tel" id="in-investments" class="z-input number-font" placeholder="০" />
                         <span class="currency-icon ui-currency"></span>
                     </div>
                     <div class="input-group">
                         <label id="ui-given-loans" for="in-given-loans"></label>
-                        <input type="text" id="in-given-loans" class="z-input number-font" placeholder="০" />
+                        <input type="tel" inputmode="tel" id="in-given-loans" class="z-input number-font" placeholder="০" />
                         <span class="currency-icon ui-currency"></span>
                     </div>
                 </div>
@@ -691,17 +707,17 @@
                 <div class="card-container">
                     <div class="input-group">
                         <label id="ui-debt-personal" for="in-debt-personal"></label>
-                        <input type="text" id="in-debt-personal" class="z-input number-font" placeholder="০" />
+                        <input type="tel" inputmode="tel" id="in-debt-personal" class="z-input number-font" placeholder="০" />
                         <span class="currency-icon ui-currency"></span>
                     </div>
                     <div class="input-group">
                         <label id="ui-debt-business" for="in-debt-business"></label>
-                        <input type="text" id="in-debt-business" class="z-input number-font" placeholder="০" />
+                        <input type="tel" inputmode="tel" id="in-debt-business" class="z-input number-font" placeholder="০" />
                         <span class="currency-icon ui-currency"></span>
                     </div>
                     <div class="input-group">
                         <label id="ui-debt-family" for="in-debt-family"></label>
-                        <input type="text" id="in-debt-family" class="z-input number-font" placeholder="০" />
+                        <input type="tel" inputmode="tel" id="in-debt-family" class="z-input number-font" placeholder="০" />
                         <span class="currency-icon ui-currency"></span>
                     </div>
                 </div>
