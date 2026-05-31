@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>যাকাত ক্যালকুলেটর</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+        @import url('https://cdn.jsdelivr.net/gh/infoaiqbal/kalpurush@latest/style.css');
+
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-app: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #059669;
+            --primary-light: #d1fae5;
+            --primary-text: #ffffff;
+            --danger: #ef4444;
+            --danger-text: #ffffff;
+            --banner-neutral: #f8fafc;
+            --banner-neutral-text: #334155;
+            --input-bg: #f8fafc;
+            --app-bar-bg: #059669;
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .Dark-Asifio {
+            --bg-app: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --primary: #10b981;
+            --banner-neutral: #0f172a;
+            --banner-neutral-text: #f8fafc;
+            --input-bg: #0f172a;
+            --app-bar-bg: #0f172a;
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: var(--bg-body);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            transition: background-color 0.4s ease;
+        }
+
+        .number-font {
+            font-family: 'Kalpurush', sans-serif !important;
+        }
+
+        /* App Container */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--bg-app);
+            min-height: 100vh;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        @media (min-width: 481px) {
+            .app-container {
+                min-height: 90vh;
+                border-radius: 28px;
+                margin: 2rem 0;
+                overflow: hidden;
+                border: 8px solid var(--border-color);
+            }
+        }
+
+        /* App Bar */
+        .app-bar {
+            background-color: var(--app-bar-bg);
+            color: var(--primary-text);
+            padding: 1.25rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            transition: background-color 0.4s ease;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .app-title-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: 0.5px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--primary-text);
+            cursor: pointer;
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .icon-btn svg {
+            width: 24px;
+            height: 24px;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        /* Drawer overlay & drawer */
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 30;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(2px);
+        }
+
+        @media (min-width: 481px) {
+            .drawer-overlay { position: absolute; }
+        }
+
+        .drawer-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            left: -320px;
+            width: 280px;
+            height: 100vh;
+            background-color: var(--bg-app);
+            z-index: 40;
+            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 2px 0 15px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 481px) {
+            .drawer { position: absolute; }
+        }
+
+        .drawer.active { left: 0; }
+
+        .drawer-header {
+            padding: 2.5rem 1.5rem 1.5rem;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .drawer-avatar {
+            width: 64px;
+            height: 64px;
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .drawer-avatar svg {
+            width: 32px;
+            height: 32px;
+            stroke: white;
+        }
+
+        .drawer-title { font-size: 1.25rem; font-weight: 700; margin: 0; }
+        .drawer-subtitle { font-size: 0.9rem; opacity: 0.9; margin: 0; }
+
+        .drawer-links { padding: 1.5rem 0; display: flex; flex-direction: column; }
+        .drawer-link {
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+            cursor: pointer;
+        }
+
+        .drawer-link:hover { background-color: var(--border-color); }
+        .drawer-link svg { width: 22px; height: 22px; stroke: var(--text-muted); }
+
+        /* Content Area */
+        .content-area {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Stepper Wizard Styles */
+        .step { display: none; animation: fadeIn 0.4s ease; flex-direction: column; flex: 1; }
+        .step.active { display: flex; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-header {
+           margin-bottom: 1.5rem;
+           text-align: center;
+        }
+
+        .step-title {
+           font-size: 1.5rem;
+           font-weight: 700;
+           color: var(--primary);
+           margin: 0;
+           display: flex;
+           justify-content: center;
+           align-items: center;
+           gap: 0.5rem;
+        }
+        
+        .step-desc {
+           color: var(--text-muted);
+           font-size: 0.95rem;
+           margin-top: 0.5rem;
+        }
+
+        .action-bar {
+           display: flex;
+           justify-content: space-between;
+           gap: 1rem;
+           margin-top: auto;
+           padding-top: 2rem;
+        }
+
+        .btn {
+           padding: 0.9rem 1.5rem;
+           border-radius: 14px;
+           font-size: 1.1rem;
+           font-weight: 700;
+           cursor: pointer;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           gap: 0.5rem;
+           transition: all 0.2s ease;
+           font-family: inherit;
+           flex: 1;
+           border: none;
+        }
+
+        .btn.outline {
+           background-color: transparent;
+           color: var(--text-main);
+           border: 2px solid var(--border-color);
+        }
+        .btn.outline:hover {
+           background-color: var(--border-color);
+        }
+
+        .btn-primary {
+           background-color: var(--primary);
+           color: var(--primary-text);
+           box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);
+           border: 2px solid var(--primary);
+        }
+        .btn-primary:hover {
+           background-color: #047857;
+           border-color: #047857;
+        }
+
+        /* Inputs Group */
+        .card-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            position: relative;
+        }
+
+        .input-group label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-left: 0.25rem;
+            transition: color 0.3s ease;
+        }
+
+        .z-input {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            font-size: 1.25rem;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-sizing: border-box;
+        }
+
+        .z-input:focus {
+            border-color: var(--primary);
+            background-color: var(--bg-app);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.1);
+        }
+
+        .currency-icon {
+            position: absolute;
+            right: 1.25rem;
+            bottom: 1.15rem;
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            font-weight: 600;
+            pointer-events: none;
+            transition: color 0.3s ease;
+        }
+
+        .z-input:focus + .currency-icon {
+            color: var(--primary);
+        }
+
+        /* Summary Card */
+        .summary-card {
+            background-color: var(--bg-app);
+            border: 2px solid var(--border-color);
+            border-radius: 20px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            box-shadow: 0 4px 10px -2px rgba(0,0,0,0.02);
+            margin-bottom: 1rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-top: 0.5rem;
+        }
+
+        .summary-label {
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .summary-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .summary-row.total-row {
+            background-color: var(--primary-light);
+            padding: 1.25rem;
+            border-radius: 12px;
+            border: none;
+            margin-top: 0.5rem;
+        }
+
+        .Dark-Asifio .summary-row.total-row {
+            background-color: rgba(16, 185, 129, 0.15);
+        }
+
+        .summary-row.total-row .summary-label {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1.15rem;
+        }
+
+        .summary-row.total-row .summary-value {
+            color: var(--primary);
+            font-size: 1.75rem;
+        }
+
+        /* Status Banner */
+        .status-banner {
+            padding: 1.25rem;
+            border-radius: 16px;
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: 700;
+            background-color: var(--banner-neutral);
+            color: var(--banner-neutral-text);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .status-banner.fard {
+            background-color: var(--primary);
+            color: var(--primary-text);
+            box-shadow: 0 10px 20px -5px rgba(5, 150, 105, 0.4);
+        }
+
+        .status-banner.not-fard {
+            background-color: var(--danger);
+            color: var(--danger-text);
+            box-shadow: 0 10px 20px -5px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Reset Button */
+        .reset-btn {
+            background-color: transparent;
+            color: var(--danger);
+            border: 2px solid var(--danger);
+            border-radius: 14px;
+            padding: 0.9rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            flex: 1;
+        }
+
+        .reset-btn:hover {
+            background-color: var(--danger);
+            color: var(--danger-text);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+        }
+
+        /* Print Styles */
+        @media print {
+            body { background: white !important; color: black !important; padding: 0 !important; margin: 0 !important; }
+            .app-container { box-shadow: none !important; border: none !important; margin: 0 !important; max-width: 100% !important; border-radius: 0 !important; }
+            .app-bar, .action-bar, .drawer, .drawer-overlay, #theme-btn, #menu-btn, .print-hidden { display: none !important; }
+            #step-4 { display: block !important; opacity: 1 !important; transform: none !important; }
+            .step { display: none; }
+            .print-header { display: block !important; text-align: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #ccc; }
+            .print-header h1 { color: black; font-size: 2rem; margin: 0; }
+            .summary-card { border: 1px solid #ccc !important; box-shadow: none !important; background: white !important; border-radius: 8px !important; margin-bottom: 2rem; }
+            .summary-row { border-bottom: 1px solid #ccc !important; padding: 0.5rem 0; }
+            .summary-row.total-row { background: #f8f9fa !important; border: 1px solid #ccc !important; color: black !important; padding: 1rem !important; border-radius: 0 !important;}
+            .summary-row.total-row .summary-label, .summary-row.total-row .summary-value { color: black !important; }
+            .status-banner { border: 2px solid black !important; background: white !important; color: black !important; box-shadow: none !important; margin-bottom: 2rem; }
+            
+            .Dark-Asifio { --text-main: black; --bg-app: white; --text-muted: #333; }
+            
+            #print-breakdown { display: block !important; margin-bottom: 2rem; }
+            .breakdown-table { width: 100%; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1.5rem; font-size: 1.1rem;}
+            .breakdown-table th, .breakdown-table td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+            .breakdown-table th { background-color: #f4f4f4; font-weight: 700; }
+            
+            @page { margin: 2cm; }
+        }
+        #print-breakdown { display: none; }
+        .print-header { display: none; }
+    </style>
+</head>
+<body style="background-color: #f1f5f9;">
+
+    <!-- Localization Texts -->
+    <div id="z-lang" style="display:none;">
+        <span id="txt-title">যাকাত ক্যালকুলেটর</span>
+        
+        <span id="txt-step1-title">নিসাব নির্ধারণ</span>
+        <span id="txt-step1-desc">যাকাতের হিসাব শুরু করতে রৌপ্যের বর্তমান মূল্য দিন।</span>
+        <span id="txt-silver">রৌপ্যের ভরি প্রতি মূল্য</span>
+
+        <span id="txt-step2-title">আপনার সম্পদ</span>
+        <span id="txt-step2-desc">আপনার বর্তমান সকল সম্পদের মূল্য লিখুন।</span>
+        <span id="txt-cash">হাতে থাকা নগদ অর্থ</span>
+        <span id="txt-bank">ব্যাংক ব্যালেন্স</span>
+        <span id="txt-gold">স্বর্ণের মূল্য (যদি থাকে)</span>
+        <span id="txt-silver-asset">রৌপ্যের মূল্য (সম্পদ হিসেবে)</span>
+        <span id="txt-business">ব্যবসার স্টক/পণ্য</span>
+        <span id="txt-investments">শেয়ার/অন্যান্য বিনিয়োগ</span>
+        <span id="txt-given-loans">প্রদত্ত ঋণ (যা ফেরত পাওয়ার আশা আছে)</span>
+
+        <span id="txt-step3-title">ঋণ ও দায়</span>
+        <span id="txt-step3-desc">যেসব ঋণ আপনাকে পরিশোধ করতে হবে তা লিখুন।</span>
+        <span id="txt-debt-personal">ব্যক্তিগত ঋণ</span>
+        <span id="txt-debt-business">ব্যবসায়িক ঋণ/বকেয়া</span>
+        <span id="txt-debt-family">পারিবারিক/অন্যান্য ঋণ</span>
+
+        <span id="txt-step4-title">হিসাব ও ফলাফল</span>
+        <span id="txt-step4-desc">আপনার যাকাতের বিস্তারিত হিসাব দেওয়া হলো।</span>
+
+        <span id="txt-fard">যাকাত ফরজ হয়েছে</span>
+        <span id="txt-not-fard">নিসাব পূর্ণ হয়নি</span>
+        <span id="txt-nisab">নিসাব পরিমাণ</span>
+        <span id="txt-net">মোট নিট সম্পদ</span>
+        <span id="txt-zakat">প্রদেয় যাকাত</span>
+        
+        <span id="txt-btn-next">পরবর্তী শুরু করুন</span>
+        <span id="txt-btn-next-step">পরবর্তী</span>
+        <span id="txt-btn-prev">পূর্ববর্তী</span>
+        <span id="txt-btn-calc">ফলাফল দেখুন</span>
+        <span id="txt-btn-reset">নতুন শুরু করুন</span>
+        <span id="txt-btn-print">প্রিন্ট করুন</span>
+        
+        <span id="txt-currency">৳</span>
+        <span id="txt-dynamic-status">حساب الزكاة</span>
+
+        <span id="txt-breakdown-assets">সম্পদের বিবরণ</span>
+        <span id="txt-breakdown-debts">ঋণের বিবরণ</span>
+        <span id="txt-gross-assets">সর্বমোট সম্পদ</span>
+        <span id="txt-total-debts">সর্বমোট ঋণ (বাদ যাবে)</span>
+    </div>
+
+    <div class="app-container" id="app-wrapper">
+        
+        <!-- App Bar -->
+        <nav class="app-bar">
+            <button id="menu-btn" class="icon-btn" aria-label="Menu">
+                <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+            <h1 class="app-title-text" id="ui-title"></h1>
+            <button id="theme-btn" class="icon-btn" aria-label="Toggle Theme">
+                <svg id="moon-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                <svg id="sun-icon" viewBox="0 0 24 24" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </button>
+        </nav>
+
+        <!-- Sidebar Drawer -->
+        <div class="drawer-overlay" id="overlay"></div>
+        <div class="drawer" id="drawer">
+            <div class="drawer-header">
+                <div class="drawer-avatar">
+                    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </div>
+                <div>
+                    <h2 class="drawer-title">আসসালামু আলাইকুম</h2>
+                    <p class="drawer-subtitle">আপনার যাকাত হিসাব করুন</p>
+                </div>
+            </div>
+            <div class="drawer-links">
+                <a class="drawer-link" onclick="closeDrawer()">
+                    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    ক্যালকুলেটর
+                </a>
+                <a class="drawer-link" onclick="closeDrawer()">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    যাকাতের নিয়মাবলী
+                </a>
+            </div>
+        </div>
+
+        <div class="content-area">
+            
+            <div style="text-align: center; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem; letter-spacing: 2px;" class="print-hidden" id="step-indicator">
+                ধাপ ১ / ৪
+            </div>
+
+            <!-- STEP 1: NISAB -->
+            <div class="step active" id="step-1">
+                <div class="step-header">
+                    <h2 class="step-title">
+                        <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                        <span id="ui-step1-title"></span>
+                    </h2>
+                    <p class="step-desc" id="ui-step1-desc"></p>
+                </div>
+                <div class="card-container">
+                    <div class="input-group">
+                        <label id="ui-silver" for="in-silver"></label>
+                        <input type="text" id="in-silver" class="z-input number-font" placeholder="০" />
+                        <span class="currency-icon ui-currency"></span>
+                    </div>
+                </div>
+                <div class="action-bar">
+                    <div style="flex:1;"></div>
+                    <button class="btn btn-primary" onclick="nextStep(2)">
+                        <span id="ui-btn-next-1"></span>
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2: ASSETS -->
+            <div class="step" id="step-2">
+                <div class="step-header">
+                    <h2 class="step-title">
+                        <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" fill="none" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                        <span id="ui-step2-title"></span>
+                    </h2>
+                    <p class="step-desc" id="ui-step2-desc"></p>
+                </div>
+                <div class="card-container">
+                    <div class="input-group">
+                        <label id="ui-cash" for="in-cash"></label>
+                        <input type="text" id="in-cash" class="z-input number-font" placeholder="০" />
+                        <span class="currency-icon ui-currency"></span>
+                    </div>
+                    <div class="input-group">
+                        <label id="ui-bank" for="in-bank"></label>
+                        <input type="text" id="in-bank" class="z-input number-font" placeholder="০" />
+                        <span class="currency-icon ui-currency"></span>
+                    </div>
+                    <div class="input-group">
+                        <label id="ui-gold" for="in-gold"></label>
+                        <input type="text" id="in-gold" class="z-input number-font" placeholder="০" />
+                        <span class="currency-icon ui-currency"></span>
+                    </div>
+                    <div class="input-group">
+                        <label id="ui-silver-asset" for="in-silver-asset"></label>
+                        <input type="text" id="in-silver-asset" class="z-input number-font" placeholder="০" />
+                        <span class="currency-icon ui-currency"></span>
+                    </div>
+                    <div class="input-group">
+                        <label id="ui-business" for="in-business"></label>
+                        <input type="text" id="in-business" class="z-input number-font" placeholder="০" />
+                        <span class="currency-icon ui-currency"></span>
+                    </div>
+                    <div class="input-group">
+                        <label id="ui-investments" for="in-investments"></label>
+                        <input type="text" id="in-investments" class="z-input number-font" placeholder="০" />
+                        <span class="currency-icon ui-currency"></span>
+                    </div>
+                    <div class="input-group">
+                        <label id="ui-given-loans" for="in-given-loans"></label>
+                        <input type="text" id="in-given-loans" class="z-input number-font" placeholder="০" />
+                        <span class="currency-icon ui-currency"></span>
+                    </div>
+                </div>
+                <div class="action-bar">
+                    <button class="btn outline" onclick="prevStep(1)">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                        <span id="ui-btn-prev-2"></span>
+                    </button>
+                    <button class="btn btn-primary" onclick="nextStep(3)">
+                        <span id="ui-btn-next-2"></span>
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 3: DEBTS/LIABILITIES -->
+            <div class="step" id="step-3">
+                <div class="step-header">
+                    <h2 class="step-title">
+                        <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                        <span id="ui-step3-title"></span>
+                    </h2>
+                    <p class="step-desc" id="ui-step3-desc"></p>
+                </div>
+                <div class="card-container">
+                    <div class="input-group">
+                        <label id="ui-debt-personal" for="in-debt-personal"></label>
+                        <input type="text" id="in-debt-personal" class="z-input number-font" placeholder="০" />
+                        <span class="currency-icon ui-currency"></span>
+                    </div>
+                    <div class="input-group">
+                        <label id="ui-debt-business" for="in-debt-business"></label>
+                        <input type="text" id="in-debt-business" class="z-input number-font" placeholder="০" />
+                        <span class="currency-icon ui-currency"></span>
+                    </div>
+                    <div class="input-group">
+                        <label id="ui-debt-family" for="in-debt-family"></label>
+                        <input type="text" id="in-debt-family" class="z-input number-font" placeholder="০" />
+                        <span class="currency-icon ui-currency"></span>
+                    </div>
+                </div>
+                <div class="action-bar">
+                    <button class="btn outline" onclick="prevStep(2)">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                        <span id="ui-btn-prev-3"></span>
+                    </button>
+                    <button class="btn btn-primary" style="background-color: #2563eb; border-color: #2563eb;" onclick="nextStep(4)">
+                        <span id="ui-btn-calc"></span>
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><polyline points="5 12 10 17 19 8"></polyline></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 4: RESULTS -->
+            <div class="step" id="step-4">
+                
+                <div class="print-header">
+                    <h1>যাকাত ক্যালকুলেটর - সারসংক্ষেপ</h1>
+                    <p style="color: #64748b; margin-top: 8px; font-size: 1.1rem; font-weight: 500;" id="print-date"></p>
+                </div>
+
+                <div class="step-header print-hidden">
+                    <h2 class="step-title">
+                        <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" fill="none" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        <span id="ui-step4-title"></span>
+                    </h2>
+                    <p class="step-desc" id="ui-step4-desc"></p>
+                </div>
+
+                <div id="print-breakdown">
+                    <h3 id="ui-breakdown-assets-h3" style="color: #059669; border-bottom: 2px solid #059669; padding-bottom: 5px;">সম্পদের বিবরণ</h3>
+                    <table class="breakdown-table">
+                        <tbody id="assets-table-body">
+                        </tbody>
+                    </table>
+
+                    <h3 id="ui-breakdown-debts-h3" style="color: #ef4444; border-bottom: 2px solid #ef4444; padding-bottom: 5px; margin-top: 2rem;">ঋণের বিবরণ</h3>
+                    <table class="breakdown-table">
+                        <tbody id="debts-table-body">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-row" style="border-bottom: 2px dashed var(--border-color); padding-bottom: 1rem; margin-bottom: 0.5rem;">
+                        <span class="summary-label" id="ui-gross-assets" style="color: var(--primary);"></span>
+                        <span class="summary-value number-font"><span id="val-gross">০</span> <span class="ui-currency number-font"></span></span>
+                    </div>
+                    <div class="summary-row" style="border-bottom: 2px dashed var(--border-color); padding-bottom: 1rem; margin-bottom: 0.5rem;">
+                        <span class="summary-label" id="ui-total-debts" style="color: var(--danger);"></span>
+                        <span class="summary-value number-font" style="color: var(--danger);"><span id="val-total-debts">০</span> <span class="ui-currency number-font"></span></span>
+                    </div>
+
+                    <div class="summary-row">
+                        <span class="summary-label">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                            <span id="ui-nisab"></span>
+                        </span>
+                        <span class="summary-value number-font"><span id="val-nisab">০</span> <span class="ui-currency number-font"></span></span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                            <span id="ui-net"></span>
+                        </span>
+                        <span class="summary-value number-font"><span id="val-net">০</span> <span class="ui-currency number-font"></span></span>
+                    </div>
+                    <div class="summary-row total-row">
+                        <span class="summary-label">
+                            <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <span id="ui-zakat"></span>
+                        </span>
+                        <span class="summary-value number-font"><span id="val-zakat">০</span> <span class="ui-currency number-font"></span></span>
+                    </div>
+                </div>
+
+                <div id="status-banner" class="status-banner"></div>
+
+                <div class="action-bar print-hidden" style="padding-top: 1rem;">
+                    <button class="btn outline" onclick="prevStep(3)">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                        <span id="ui-btn-prev-4"></span>
+                    </button>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;" class="print-hidden">
+                    <button type="button" id="btn-reset" class="reset-btn">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                        <span id="ui-reset-btn"></span>
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="window.print()" style="flex: 1.5;">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                        <span id="ui-print-btn"></span>
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Architecture & Localization ---
+        const lang = {
+            title: document.getElementById('txt-title').innerHTML,
+            
+            step1Title: document.getElementById('txt-step1-title').innerHTML,
+            step1Desc: document.getElementById('txt-step1-desc').innerHTML,
+            silver: document.getElementById('txt-silver').innerHTML,
+            
+            step2Title: document.getElementById('txt-step2-title').innerHTML,
+            step2Desc: document.getElementById('txt-step2-desc').innerHTML,
+            cash: document.getElementById('txt-cash').innerHTML,
+            bank: document.getElementById('txt-bank').innerHTML,
+            gold: document.getElementById('txt-gold').innerHTML,
+            silverAsset: document.getElementById('txt-silver-asset').innerHTML,
+            business: document.getElementById('txt-business').innerHTML,
+            investments: document.getElementById('txt-investments').innerHTML,
+            givenLoans: document.getElementById('txt-given-loans').innerHTML,
+
+            step3Title: document.getElementById('txt-step3-title').innerHTML,
+            step3Desc: document.getElementById('txt-step3-desc').innerHTML,
+            debtPersonal: document.getElementById('txt-debt-personal').innerHTML,
+            debtBusiness: document.getElementById('txt-debt-business').innerHTML,
+            debtFamily: document.getElementById('txt-debt-family').innerHTML,
+
+            step4Title: document.getElementById('txt-step4-title').innerHTML,
+            step4Desc: document.getElementById('txt-step4-desc').innerHTML,
+
+            fard: document.getElementById('txt-fard').innerHTML,
+            notFard: document.getElementById('txt-not-fard').innerHTML,
+            nisablbl: document.getElementById('txt-nisab').innerHTML,
+            netlbl: document.getElementById('txt-net').innerHTML,
+            zakatlbl: document.getElementById('txt-zakat').innerHTML,
+            
+            btnNext1: document.getElementById('txt-btn-next').innerHTML,
+            btnNext2: document.getElementById('txt-btn-next-step').innerHTML,
+            btnPrev: document.getElementById('txt-btn-prev').innerHTML,
+            btnCalc: document.getElementById('txt-btn-calc').innerHTML,
+            resetBtn: document.getElementById('txt-btn-reset').innerHTML,
+            printBtn: document.getElementById('txt-btn-print').innerHTML,
+            
+            currency: document.getElementById('txt-currency').innerHTML,
+            dynamicStatus: document.getElementById('txt-dynamic-status').innerHTML,
+
+            grossAssets: document.getElementById('txt-gross-assets').innerHTML,
+            totalDebts: document.getElementById('txt-total-debts').innerHTML
+        };
+
+        // UI Binding
+        document.getElementById('ui-title').innerHTML = lang.title;
+
+        document.getElementById('ui-step1-title').innerHTML = lang.step1Title;
+        document.getElementById('ui-step1-desc').innerHTML = lang.step1Desc;
+        document.getElementById('ui-silver').innerHTML = lang.silver;
+
+        document.getElementById('ui-step2-title').innerHTML = lang.step2Title;
+        document.getElementById('ui-step2-desc').innerHTML = lang.step2Desc;
+        document.getElementById('ui-cash').innerHTML = lang.cash;
+        document.getElementById('ui-bank').innerHTML = lang.bank;
+        document.getElementById('ui-gold').innerHTML = lang.gold;
+        document.getElementById('ui-silver-asset').innerHTML = lang.silverAsset;
+        document.getElementById('ui-business').innerHTML = lang.business;
+        document.getElementById('ui-investments').innerHTML = lang.investments;
+        document.getElementById('ui-given-loans').innerHTML = lang.givenLoans;
+
+        document.getElementById('ui-step3-title').innerHTML = lang.step3Title;
+        document.getElementById('ui-step3-desc').innerHTML = lang.step3Desc;
+        document.getElementById('ui-debt-personal').innerHTML = lang.debtPersonal;
+        document.getElementById('ui-debt-business').innerHTML = lang.debtBusiness;
+        document.getElementById('ui-debt-family').innerHTML = lang.debtFamily;
+
+        document.getElementById('ui-step4-title').innerHTML = lang.step4Title;
+        document.getElementById('ui-step4-desc').innerHTML = lang.step4Desc;
+
+        document.getElementById('ui-gross-assets').innerHTML = lang.grossAssets;
+        document.getElementById('ui-total-debts').innerHTML = lang.totalDebts;
+        document.getElementById('ui-nisab').innerHTML = lang.nisablbl;
+        document.getElementById('ui-net').innerHTML = lang.netlbl;
+        document.getElementById('ui-zakat').innerHTML = lang.zakatlbl;
+
+        document.getElementById('ui-btn-next-1').innerHTML = lang.btnNext1;
+        document.getElementById('ui-btn-next-2').innerHTML = lang.btnNext2;
+        document.getElementById('ui-btn-prev-2').innerHTML = lang.btnPrev;
+        document.getElementById('ui-btn-prev-3').innerHTML = lang.btnPrev;
+        document.getElementById('ui-btn-prev-4').innerHTML = lang.btnPrev;
+        document.getElementById('ui-btn-calc').innerHTML = lang.btnCalc;
+        document.getElementById('ui-reset-btn').innerHTML = lang.resetBtn;
+        document.getElementById('ui-print-btn').innerHTML = lang.printBtn;
+
+        document.querySelectorAll('.ui-currency').forEach(el => el.innerHTML = lang.currency);
+        
+        const statusBanner = document.getElementById('status-banner');
+        statusBanner.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ' + lang.dynamicStatus;
+
+        // --- Drawer Navigation ---
+        const menuBtn = document.getElementById('menu-btn');
+        const drawer = document.getElementById('drawer');
+        const overlay = document.getElementById('overlay');
+
+        function openDrawer() {
+            drawer.classList.add('active');
+            overlay.classList.add('active');
+        }
+
+        function closeDrawer() {
+            drawer.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        menuBtn.addEventListener('click', openDrawer);
+        overlay.addEventListener('click', closeDrawer);
+
+        // --- Step Wizard Navigation ---
+        const bengaliNums = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        function getBenNum(n) {
+            return n.toString().split('').map(c => bengaliNums[parseInt(c)] || c).join('');
+        }
+
+        function updateIndicator(step) {
+            document.getElementById('step-indicator').innerText = 'ধাপ ' + getBenNum(step) + ' / ৪';
+        }
+
+        function nextStep(step) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step-' + step).classList.add('active');
+            updateIndicator(step);
+            if(step === 4) {
+               updatePrintTable();
+               window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function prevStep(step) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step-' + step).classList.add('active');
+            updateIndicator(step);
+        }
+
+        // --- 2. Theme Engine (setInterval sync & manual toggle) ---
+        const appWrapper = document.getElementById('app-wrapper');
+        const themeBtn = document.getElementById('theme-btn');
+        const moonIcon = document.getElementById('moon-icon');
+        const sunIcon = document.getElementById('sun-icon');
+
+        themeBtn.addEventListener('click', () => {
+            const isDark = appWrapper.classList.contains('Dark-Asifio');
+            if (isDark) {
+                document.body.style.backgroundColor = '#f1f5f9';
+            } else {
+                document.body.style.backgroundColor = '#0f172a';
+            }
+        });
+
+        setInterval(() => {
+            const bgColorStr = document.body.style.backgroundColor || window.getComputedStyle(document.body).backgroundColor;
+            const rgbMatch = bgColorStr.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+            
+            if (rgbMatch) {
+                const r = parseInt(rgbMatch[1], 10);
+                const g = parseInt(rgbMatch[2], 10);
+                const b = parseInt(rgbMatch[3], 10);
+                const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+                
+                if (brightness < 128) {
+                    appWrapper.classList.add('Dark-Asifio');
+                    moonIcon.style.display = 'none';
+                    sunIcon.style.display = 'block';
+                } else {
+                    appWrapper.classList.remove('Dark-Asifio');
+                    moonIcon.style.display = 'block';
+                    sunIcon.style.display = 'none';
+                }
+            }
+        }, 1000);
+
+        // --- 3. Smart Number Conversion Utilities ---
+        const benDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        const engToBen = (str) => {
+            if(!str) return '';
+            return str.replace(/[0-9]/g, w => benDigits[parseInt(w, 10)]);
+        };
+
+        const benMap = {'০':0,'১':1,'২':2,'৩':3,'৪':4,'৫':5,'৬':6,'৭':7,'৮':8,'৯':9};
+        const benToEngFloat = (str) => {
+            if(!str) return 0;
+            let engStr = str.replace(/[০-৯]/g, w => benMap[w]);
+            engStr = engStr.replace(/,/g, '');
+            return parseFloat(engStr) || 0;
+        };
+
+        const formatToBenStr = (num) => {
+            if (num === 0 || isNaN(num)) return '০';
+            let formatted = parseFloat(num).toFixed(2);
+            if (formatted.endsWith('.00')) formatted = formatted.slice(0, -3);
+            
+            let parts = formatted.split('.');
+            let whole = parts[0];
+            let lastThree = whole.substring(whole.length - 3);
+            let otherNumbers = whole.substring(0, whole.length - 3);
+            if(otherNumbers !== '') {
+                lastThree = ',' + lastThree;
+            }
+            let res = otherNumbers.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + lastThree;
+            if(parts.length > 1) {
+                res += '.' + parts[1];
+            }
+            return engToBen(res);
+        };
+
+        // --- 4. Input Listener ---
+        const zInputs = document.querySelectorAll('.z-input');
+        zInputs.forEach(input => {
+            input.addEventListener('input', function(e) {
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                
+                const rawValue = this.value;
+                const sanitized = rawValue.replace(/[^0-9০-৯.]/g, '');
+                
+                const parts = sanitized.split('.');
+                let standardized = parts[0];
+                if(parts.length > 1) {
+                    standardized += '.' + parts.slice(1).join('');
+                }
+
+                const converted = engToBen(standardized);
+                this.value = converted;
+                
+                const lengthDiff = rawValue.length - converted.length;
+                this.setSelectionRange(start - lengthDiff, end - lengthDiff);
+                
+                recalculateZakat();
+            });
+        });
+
+        // --- 5. Calculation Logic ---
+        function recalculateZakat() {
+            const sp = benToEngFloat(document.getElementById('in-silver').value);
+            
+            // Assets
+            const cash = benToEngFloat(document.getElementById('in-cash').value);
+            const bank = benToEngFloat(document.getElementById('in-bank').value);
+            const gold = benToEngFloat(document.getElementById('in-gold').value);
+            const silverVal = benToEngFloat(document.getElementById('in-silver-asset').value);
+            const business = benToEngFloat(document.getElementById('in-business').value);
+            const investments = benToEngFloat(document.getElementById('in-investments').value);
+            const givenLoans = benToEngFloat(document.getElementById('in-given-loans').value);
+            
+            // Debts
+            const debtPersonal = benToEngFloat(document.getElementById('in-debt-personal').value);
+            const debtBusiness = benToEngFloat(document.getElementById('in-debt-business').value);
+            const debtFamily = benToEngFloat(document.getElementById('in-debt-family').value);
+
+            const nisabAmount = sp * 52.5;
+
+            const grossAssets = cash + bank + gold + silverVal + business + investments + givenLoans;
+            const totalDebts = debtPersonal + debtBusiness + debtFamily;
+            const netWealth = grossAssets - totalDebts;
+            
+            let zakatAmount = 0;
+            let isFard = false;
+
+            if (nisabAmount > 0 && netWealth >= nisabAmount) {
+                zakatAmount = netWealth * 0.025;
+                isFard = true;
+            }
+
+            // --- Status Updates ---
+            document.getElementById('val-gross').innerHTML = formatToBenStr(grossAssets);
+            document.getElementById('val-total-debts').innerHTML = formatToBenStr(totalDebts);
+            
+            document.getElementById('val-nisab').innerHTML = formatToBenStr(nisabAmount);
+            document.getElementById('val-net').innerHTML = formatToBenStr(netWealth);
+            document.getElementById('val-zakat').innerHTML = formatToBenStr(zakatAmount);
+
+            if (nisabAmount === 0 && grossAssets === 0) {
+                statusBanner.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ' + lang.dynamicStatus;
+                statusBanner.className = 'status-banner';
+            } else if (isFard) {
+                statusBanner.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> ' + lang.fard;
+                statusBanner.className = 'status-banner fard';
+            } else {
+                statusBanner.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> ' + lang.notFard;
+                statusBanner.className = 'status-banner not-fard';
+            }
+        }
+
+        // Print table data populated on step 4 arrival
+        function updatePrintTable() {
+            const getVal = id => benToEngFloat(document.getElementById(id).value);
+            const formatLine = (label, value) => {
+                if(value <= 0) return '';
+                return `<tr><td>${label}</td><td style="text-align: right;" class="number-font">${formatToBenStr(value)} ${lang.currency}</td></tr>`;
+            };
+
+            let assetsHtml = '';
+            assetsHtml += formatLine(lang.cash, getVal('in-cash'));
+            assetsHtml += formatLine(lang.bank, getVal('in-bank'));
+            assetsHtml += formatLine(lang.gold, getVal('in-gold'));
+            assetsHtml += formatLine(lang.silverAsset, getVal('in-silver-asset'));
+            assetsHtml += formatLine(lang.business, getVal('in-business'));
+            assetsHtml += formatLine(lang.investments, getVal('in-investments'));
+            assetsHtml += formatLine(lang.givenLoans, getVal('in-given-loans'));
+
+            if(assetsHtml === '') assetsHtml = `<tr><td colspan="2" style="text-align:center; color: #666;">কোনো সম্পদ যোগ করা হয়নি</td></tr>`;
+            document.getElementById('assets-table-body').innerHTML = assetsHtml;
+
+            let debtsHtml = '';
+            debtsHtml += formatLine(lang.debtPersonal, getVal('in-debt-personal'));
+            debtsHtml += formatLine(lang.debtBusiness, getVal('in-debt-business'));
+            debtsHtml += formatLine(lang.debtFamily, getVal('in-debt-family'));
+
+            if(debtsHtml === '') debtsHtml = `<tr><td colspan="2" style="text-align:center; color: #666;">কোনো ঋণ যোগ করা হয়নি</td></tr>`;
+            document.getElementById('debts-table-body').innerHTML = debtsHtml;
+
+            const d = new Date();
+            document.getElementById('print-date').innerText = "হিসাবের তারিখ: " + engToBen(d.toLocaleDateString('en-GB'));
+        }
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+             zInputs.forEach(input => input.value = '');
+             recalculateZakat();
+             prevStep(1);
+        });
+
+        recalculateZakat();
+    </script>
+</body>
+</html>

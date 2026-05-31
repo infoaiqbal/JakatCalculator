@@ -1,0 +1,6 @@
+{
+  "name": "Zakat Calculator",
+  "description": "A single-file Zakat Calculator Web App using HTML, CSS, and Vanilla JavaScript, with Bengali localization, real-time number conversion, and a brightness-based theme engine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
